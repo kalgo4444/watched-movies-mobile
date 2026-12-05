@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { userMessage } from '@/shared/lib/user-error';
 import { showMessage } from '@/shared/ui/dialogs';
+import { PressableScale } from '@/shared/ui/pressable-scale';
 import { useThemeColors } from '@/shared/ui/theme';
 import { logout } from '../api/auth';
 
@@ -15,22 +16,15 @@ export function LogoutButton() {
 	});
 
 	return (
-		<Pressable
+		<PressableScale
 			accessibilityRole='button'
 			disabled={mutation.isPending}
 			onPress={() => mutation.mutate()}
 			hitSlop={8}
 			style={styles.button}
 		>
-			<Text
-				style={{
-					color: colors.tint,
-					opacity: mutation.isPending ? 0.5 : 1,
-				}}
-			>
-				Log out
-			</Text>
-		</Pressable>
+			<Text style={{ color: colors.tint }}>Log out</Text>
+		</PressableScale>
 	);
 }
 

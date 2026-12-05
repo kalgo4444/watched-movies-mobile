@@ -8,6 +8,7 @@ type MovieGridProps<T> = Pick<
 	| 'keyExtractor'
 	| 'ListEmptyComponent'
 	| 'ListFooterComponent'
+	| 'ListHeaderComponent'
 	| 'onEndReached'
 	| 'refreshControl'
 	| 'style'
@@ -36,6 +37,7 @@ export function MovieGrid<T>({ renderCard, ...listProps }: MovieGridProps<T>) {
 }
 
 const styles = StyleSheet.create({
-	content: { padding: 6 },
+	// flexGrow lets an empty-state component fill and center in the screen.
+	content: { flexGrow: 1, padding: 6 },
 	cell: { width: '50%', padding: 6 },
 });

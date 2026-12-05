@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { movieQueryOptions } from '@/entities/movie/api/movie-queries';
 import { tmdbImageUrl } from '@/entities/movie/lib/image-url';
 import { releaseYear } from '@/entities/movie/lib/release-year';
@@ -13,7 +14,13 @@ import { WatchedInfo } from '@/entities/watched/ui/watched-info';
 import { useMoviePreview } from '@/features/movie-preview/model/use-movie-preview';
 import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
 import { ErrorView, LoadingView, NotFoundView } from '@/shared/ui/query-states';
-import { useThemeColors } from '@/shared/ui/theme';
+import { RatingBadge } from '@/shared/ui/rating-badge';
+import {
+	posterShadow,
+	radius,
+	spacing,
+	useThemeColors,
+} from '@/shared/ui/theme';
 
 type MovieDetailsContentProps = {
 	/** Shown at once: the card's fields, or the details once loaded. */
@@ -38,87 +45,116 @@ function MovieDetailsContent({ movie, details }: MovieDetailsContentProps) {
 		.filter(part => part !== null)
 		.join(' · ');
 
+	// Keep room for the backdrop until the details say whether there is one.
+	const hasHero = backdrop !== null || details === undefined;
+
 	return (
 		<ScrollView
 			contentInsetAdjustmentBehavior='automatic'
 			contentContainerStyle={styles.content}
 		>
 			<Stack.Screen options={{ title: movie.title }} />
-			{backdrop ? (
-				<Image
-					source={backdrop}
-					style={[styles.backdrop, { backgroundColor: colors.card }]}
-					contentFit='cover'
-					transition={150}
-				/>
-			) : null}
-			{/* Keep room for the backdrop until the details say whether there is one. */}
-			{details ? null : (
-				<View style={[styles.backdrop, { backgroundColor: colors.card }]} />
-			)}
-			<View style={styles.header}>
-				<View style={[styles.poster, { backgroundColor: colors.card }]}>
-					{poster ? (
+			{hasHero ? (
+				<View style={[styles.backdrop, { backgroundColor: colors.card }]}>
+					{backdrop ? (
 						<Image
-							source={poster}
-							placeholder={posterPlaceholder}
-							placeholderContentFit='cover'
+							source={backdrop}
 							style={StyleSheet.absoluteFill}
 							contentFit='cover'
 							transition={150}
-							accessibilityLabel={movie.title}
 						/>
 					) : null}
 				</View>
-				<View style={styles.headerText}>
-					<Text
-						selectable
-						accessibilityRole='header'
-						style={[styles.title, { color: colors.text }]}
+			) : null}
+			<View style={styles.body}>
+				<View style={styles.header}>
+					<View
+						style={[
+							styles.poster,
+							hasHero && styles.posterOverlap,
+							{ backgroundColor: colors.card },
+						]}
 					>
-						{movie.title}
-					</Text>
-					{meta ? (
-						<Text style={{ color: colors.secondaryText }}>{meta}</Text>
+						{poster ? (
+							<Image
+								source={poster}
+								placeholder={posterPlaceholder}
+								placeholderContentFit='cover'
+								style={StyleSheet.absoluteFill}
+								contentFit='cover'
+								transition={150}
+								accessibilityLabel={movie.title}
+							/>
+						) : null}
+					</View>
+					<View style={styles.headerText}>
+						<Text
+							selectable
+							accessibilityRole='header'
+							style={[styles.title, { color: colors.text }]}
+						>
+							{movie.title}
+						</Text>
+						{meta ? (
+							<Text style={[styles.meta, { color: colors.secondaryText }]}>
+								{meta}
+							</Text>
+						) : null}
+						{movie.vote_average ? (
+							<RatingBadge value={movie.vote_average} />
+						) : null}
+					</View>
+				</View>
+				<View style={[styles.section, { backgroundColor: colors.card }]}>
+					<WatchedButton
+						tmdbId={movie.id}
+						movieTitle={movie.title}
+						isWatched={watched !== null}
+					/>
+					{watched ? (
+						<WatchedInfo
+							myRating={watched.my_rating}
+							watchedAt={watched.watched_at}
+						/>
 					) : null}
 				</View>
+				{details ? (
+					// Fades in so late details don't pop onto the screen.
+					<Animated.View entering={FadeIn.duration(200)} style={styles.details}>
+						{details.genres.length > 0 ? (
+							<View style={styles.genres}>
+								{details.genres.map(genre => (
+									<Text
+										key={genre.id}
+										style={[
+											styles.genre,
+											{ color: colors.text, backgroundColor: colors.card },
+										]}
+									>
+										{genre.name}
+									</Text>
+								))}
+							</View>
+						) : null}
+						{details.overview ? (
+							<View style={styles.overviewBlock}>
+								<Text
+									accessibilityRole='header'
+									style={[styles.sectionTitle, { color: colors.text }]}
+								>
+									Overview
+								</Text>
+								<Text
+									selectable
+									style={[styles.overview, { color: colors.text }]}
+								>
+									{details.overview}
+								</Text>
+							</View>
+						) : null}
+					</Animated.View>
+				) : null}
 			</View>
-			<View style={styles.watchedButton}>
-				<WatchedButton
-					tmdbId={movie.id}
-					movieTitle={movie.title}
-					isWatched={watched !== null}
-				/>
-			</View>
-			{details && details.genres.length > 0 ? (
-				<View style={styles.genres}>
-					{details.genres.map(genre => (
-						<Text
-							key={genre.id}
-							style={[
-								styles.genre,
-								{ color: colors.text, backgroundColor: colors.card },
-							]}
-						>
-							{genre.name}
-						</Text>
-					))}
-				</View>
-			) : null}
-			<Text style={{ color: colors.text }}>
-				TMDB rating: {movie.vote_average ? movie.vote_average.toFixed(1) : '—'}
-			</Text>
-			{watched ? (
-				<WatchedInfo
-					myRating={watched.my_rating}
-					watchedAt={watched.watched_at}
-				/>
-			) : null}
-			{details?.overview ? (
-				<Text selectable style={[styles.overview, { color: colors.text }]}>
-					{details.overview}
-				</Text>
-			) : null}
 		</ScrollView>
 	);
 }
@@ -150,31 +186,44 @@ export default function MovieDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-	content: { gap: 16, padding: 16 },
-	backdrop: {
-		aspectRatio: 16 / 9,
-		borderRadius: 12,
-		borderCurve: 'continuous',
+	content: { paddingBottom: spacing.xl },
+	backdrop: { aspectRatio: 16 / 9 },
+	body: {
+		gap: spacing.lg,
+		paddingHorizontal: spacing.lg,
+		paddingTop: spacing.lg,
 	},
-	header: { flexDirection: 'row', gap: 16, alignItems: 'center' },
+	header: { flexDirection: 'row', gap: spacing.lg, alignItems: 'flex-end' },
 	poster: {
 		width: 112,
 		aspectRatio: 2 / 3,
 		overflow: 'hidden',
-		borderRadius: 12,
+		borderRadius: radius.md,
 		borderCurve: 'continuous',
 	},
-	headerText: { flex: 1, gap: 4 },
-	title: { fontSize: 24, fontWeight: '600' },
-	watchedButton: { alignItems: 'flex-start' },
-	genres: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+	// Lifts the poster half onto the backdrop.
+	posterOverlap: { marginTop: -64, boxShadow: posterShadow },
+	headerText: { flex: 1, gap: spacing.xs },
+	title: { fontSize: 24, fontWeight: '700' },
+	meta: { fontSize: 15 },
+	section: {
+		gap: spacing.md,
+		padding: spacing.md,
+		borderRadius: radius.md,
+		borderCurve: 'continuous',
+	},
+	genres: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 	genre: {
 		overflow: 'hidden',
-		borderRadius: 8,
+		borderRadius: radius.lg,
 		borderCurve: 'continuous',
-		paddingHorizontal: 8,
-		paddingVertical: 4,
+		paddingHorizontal: spacing.md,
+		paddingVertical: 6,
 		fontSize: 13,
+		fontWeight: '500',
 	},
-	overview: { fontSize: 16, lineHeight: 22 },
+	details: { gap: spacing.lg },
+	overviewBlock: { gap: spacing.sm },
+	sectionTitle: { fontSize: 20, fontWeight: '600' },
+	overview: { fontSize: 16, lineHeight: 23 },
 });

@@ -12,7 +12,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { TextInputInstance } from 'react-native';
 import { AppButton } from '@/shared/ui/button';
-import { useThemeColors } from '@/shared/ui/theme';
+import { AppSymbol, symbols } from '@/shared/ui/app-symbol';
+import { radius, spacing, useThemeColors } from '@/shared/ui/theme';
 import type { AuthResult, Credentials } from '../model/credentials';
 
 type AuthFormProps = {
@@ -39,6 +40,7 @@ export function AuthForm({
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const passwordRef = useRef<TextInputInstance>(null);
+	const [focused, setFocused] = useState<'email' | 'password' | null>(null);
 	const mutation = useMutation({
 		mutationFn: submit,
 		onSuccess: result => {
@@ -64,10 +66,16 @@ export function AuthForm({
 		? 'Something went wrong. Try again.'
 		: mutation.data?.error;
 	const message = mutation.data?.message;
-	const inputStyle = [
-		styles.input,
-		{ color: colors.text, borderColor: colors.border },
-	];
+	function inputStyle(field: 'email' | 'password') {
+		return [
+			styles.input,
+			{
+				color: colors.text,
+				backgroundColor: colors.card,
+				borderColor: focused === field ? colors.tint : colors.fieldBorder,
+			},
+		];
+	}
 
 	return (
 		<SafeAreaView style={styles.flex}>
@@ -79,19 +87,28 @@ export function AuthForm({
 					keyboardShouldPersistTaps='handled'
 					contentContainerStyle={styles.content}
 				>
-					<Text
-						accessibilityRole='header'
-						style={[styles.title, { color: colors.text }]}
-					>
-						{title}
-					</Text>
-					<Text style={{ color: colors.secondaryText }}>{description}</Text>
+					<View style={styles.intro}>
+						<AppSymbol name={symbols.film} size={48} color={colors.tint} />
+						<Text
+							accessibilityRole='header'
+							style={[styles.title, { color: colors.text }]}
+						>
+							{title}
+						</Text>
+						<Text style={[styles.description, { color: colors.secondaryText }]}>
+							{description}
+						</Text>
+					</View>
 
 					<View style={styles.field}>
 						<Text style={[styles.label, { color: colors.text }]}>Email</Text>
 						<TextInput
-							style={inputStyle}
+							style={inputStyle('email')}
+							onFocus={() => setFocused('email')}
+							onBlur={() => setFocused(null)}
 							accessibilityLabel='Email'
+							placeholder='you@example.com'
+							placeholderTextColor={colors.secondaryText}
 							value={email}
 							onChangeText={setEmail}
 							autoComplete='email'
@@ -107,8 +124,12 @@ export function AuthForm({
 						<Text style={[styles.label, { color: colors.text }]}>Password</Text>
 						<TextInput
 							ref={passwordRef}
-							style={inputStyle}
+							style={inputStyle('password')}
+							onFocus={() => setFocused('password')}
+							onBlur={() => setFocused(null)}
 							accessibilityLabel='Password'
+							placeholder='Your password'
+							placeholderTextColor={colors.secondaryText}
 							value={password}
 							onChangeText={setPassword}
 							autoComplete={passwordAutoComplete}
@@ -121,25 +142,31 @@ export function AuthForm({
 					</View>
 
 					{error ? (
-						<Text
-							selectable
-							accessibilityRole='alert'
-							style={{ color: colors.destructive }}
-						>
-							{error}
-						</Text>
+						<View style={styles.error}>
+							<AppSymbol
+								name={symbols.error}
+								size={18}
+								color={colors.destructive}
+							/>
+							<Text
+								selectable
+								accessibilityRole='alert'
+								style={[styles.errorText, { color: colors.destructive }]}
+							>
+								{error}
+							</Text>
+						</View>
 					) : null}
 					{message ? (
 						<Text style={{ color: colors.secondaryText }}>{message}</Text>
 					) : null}
 
-					<View style={styles.submitRow}>
-						<AppButton
-							label={mutation.isPending ? 'Please wait…' : submitLabel}
-							onPress={handleSubmit}
-							disabled={mutation.isPending}
-						/>
-					</View>
+					<AppButton
+						fullWidth
+						label={mutation.isPending ? 'Please wait…' : submitLabel}
+						onPress={handleSubmit}
+						disabled={mutation.isPending}
+					/>
 					<View style={styles.alternate}>
 						<Text style={{ color: colors.secondaryText }}>
 							{alternate.text}
@@ -162,17 +189,21 @@ const styles = StyleSheet.create({
 		gap: 16,
 		padding: 24,
 	},
-	title: { fontSize: 28, fontWeight: '600' },
+	intro: { alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+	title: { fontSize: 28, fontWeight: '700' },
+	description: { fontSize: 15, textAlign: 'center' },
 	field: { gap: 6 },
-	label: { fontSize: 14, fontWeight: '500' },
+	label: { fontSize: 15, fontWeight: '600' },
 	input: {
-		borderWidth: StyleSheet.hairlineWidth,
-		borderRadius: 10,
+		// Same width focused or not, so the layout never shifts.
+		borderWidth: 1.5,
+		borderRadius: radius.md,
 		borderCurve: 'continuous',
-		paddingHorizontal: 12,
-		paddingVertical: 12,
-		fontSize: 16,
+		minHeight: 50,
+		paddingHorizontal: spacing.md,
+		fontSize: 17,
 	},
-	submitRow: { alignItems: 'center' },
+	error: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+	errorText: { flex: 1 },
 	alternate: { flexDirection: 'row', gap: 6, justifyContent: 'center' },
 });

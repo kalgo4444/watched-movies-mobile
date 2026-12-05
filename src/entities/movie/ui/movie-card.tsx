@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useThemeColors } from '@/shared/ui/theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '@/shared/ui/pressable-scale';
+import { RatingBadge } from '@/shared/ui/rating-badge';
+import { radius, spacing, useThemeColors } from '@/shared/ui/theme';
 import type { MoviePreview } from '../model/types';
 import { tmdbImageUrl } from '../lib/image-url';
 import { releaseYear } from '../lib/release-year';
@@ -27,14 +29,14 @@ export function MovieCard({ movie, details, action }: MovieCardProps) {
 	const poster = tmdbImageUrl(posterPath, 'w342');
 
 	return (
-		<View style={[styles.card, { borderColor: colors.border }]}>
+		<View style={[styles.card, { backgroundColor: colors.card }]}>
 			<Link
 				href={{ pathname: '/movie/[id]', params: { id: String(id) } }}
 				asChild
 			>
 				<Link.Trigger>
-					<Pressable style={styles.link}>
-						<View style={[styles.poster, { backgroundColor: colors.card }]}>
+					<PressableScale style={styles.link}>
+						<View style={[styles.poster, { backgroundColor: colors.border }]}>
 							{poster ? (
 								<Image
 									source={poster}
@@ -48,12 +50,8 @@ export function MovieCard({ movie, details, action }: MovieCardProps) {
 								/>
 							) : null}
 							{voteAverage ? (
-								<View
-									style={[styles.badge, { backgroundColor: colors.background }]}
-								>
-									<Text style={[styles.badgeText, { color: colors.text }]}>
-										TMDB {voteAverage.toFixed(1)}
-									</Text>
+								<View style={styles.badge}>
+									<RatingBadge value={voteAverage} variant='overlay' />
 								</View>
 							) : null}
 						</View>
@@ -71,7 +69,7 @@ export function MovieCard({ movie, details, action }: MovieCardProps) {
 							) : null}
 							{details}
 						</View>
-					</Pressable>
+					</PressableScale>
 				</Link.Trigger>
 				{/* iOS: long-press peeks at the movie screen. */}
 				<Link.Preview />
@@ -85,24 +83,14 @@ const styles = StyleSheet.create({
 	card: {
 		flex: 1,
 		overflow: 'hidden',
-		borderRadius: 12,
+		borderRadius: radius.md,
 		borderCurve: 'continuous',
-		borderWidth: StyleSheet.hairlineWidth,
 	},
 	link: { flex: 1 },
 	poster: { aspectRatio: 2 / 3 },
-	badge: {
-		position: 'absolute',
-		top: 8,
-		left: 8,
-		borderRadius: 8,
-		borderCurve: 'continuous',
-		paddingHorizontal: 6,
-		paddingVertical: 2,
-	},
-	badgeText: { fontSize: 12, fontWeight: '600' },
-	body: { gap: 4, padding: 10 },
-	title: { fontSize: 14, fontWeight: '500' },
-	year: { fontSize: 12 },
+	badge: { position: 'absolute', top: spacing.sm, left: spacing.sm },
+	body: { gap: 2, padding: 10 },
+	title: { fontSize: 15, fontWeight: '600' },
+	year: { fontSize: 13 },
 	action: { paddingHorizontal: 10, paddingBottom: 10 },
 });
