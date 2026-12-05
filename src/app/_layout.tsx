@@ -36,7 +36,11 @@ function RootNavigator() {
 			<Stack.Protected guard={signedIn}>
 				<Stack.Screen name='index' options={{ headerShown: false }} />
 				<Stack.Screen name='(tabs)' options={{ headerShown: false }} />
-				<Stack.Screen name='movie/[id]' options={{ title: '' }} />
+				<Stack.Screen
+					name='movie/[id]'
+					// Opened from either tab: a back title would read "(tabs)".
+					options={{ title: '', headerBackButtonDisplayMode: 'minimal' }}
+				/>
 				<Stack.Screen
 					name='mark-watched/[id]'
 					options={{

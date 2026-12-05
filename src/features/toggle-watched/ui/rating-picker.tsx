@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '@/shared/ui/pressable-scale';
 import { useThemeColors } from '@/shared/ui/theme';
 
 const RATINGS = Array.from({ length: 10 }, (_, i) => i + 1);
@@ -20,7 +21,7 @@ export function RatingPicker({ value, onChange }: RatingPickerProps) {
 					const selected = value === rating;
 					return (
 						<View key={rating} style={styles.cell}>
-							<Pressable
+							<PressableScale
 								accessibilityRole='button'
 								accessibilityState={{ selected }}
 								onPress={() => onChange(selected ? null : rating)}
@@ -34,12 +35,12 @@ export function RatingPicker({ value, onChange }: RatingPickerProps) {
 								<Text
 									style={[
 										styles.optionText,
-										{ color: selected ? colors.background : colors.text },
+										{ color: selected ? colors.onTint : colors.text },
 									]}
 								>
 									{rating}
 								</Text>
-							</Pressable>
+							</PressableScale>
 						</View>
 					);
 				})}
@@ -50,7 +51,7 @@ export function RatingPicker({ value, onChange }: RatingPickerProps) {
 
 const styles = StyleSheet.create({
 	container: { gap: 8 },
-	legend: { fontSize: 14, fontWeight: '500' },
+	legend: { fontSize: 16, fontWeight: '500' },
 	grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -3 },
 	cell: { width: '20%', padding: 3 },
 	option: {

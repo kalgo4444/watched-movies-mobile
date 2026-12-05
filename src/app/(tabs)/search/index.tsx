@@ -16,7 +16,8 @@ import { searchMoviesQueryOptions } from '@/features/search-movies/api/search-qu
 import { uniqueMovies } from '@/features/search-movies/model/pages';
 import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
-import { ErrorView, LoadingView } from '@/shared/ui/query-states';
+import { symbols } from '@/shared/ui/app-symbol';
+import { ErrorView, LoadingView, MessageView } from '@/shared/ui/query-states';
 import { useThemeColors } from '@/shared/ui/theme';
 
 const DEBOUNCE_MS = 300;
@@ -31,7 +32,6 @@ function Attribution() {
 }
 
 function SearchResults({ query }: { query: string }) {
-	const colors = useThemeColors();
 	const search = useInfiniteQuery(searchMoviesQueryOptions(query));
 	const { data: watchedList } = useQuery(watchedListQueryOptions());
 
@@ -62,9 +62,11 @@ function SearchResults({ query }: { query: string }) {
 			keyExtractor={movie => String(movie.id)}
 			onEndReached={loadMore}
 			ListEmptyComponent={
-				<Text style={[styles.message, { color: colors.secondaryText }]}>
-					No movies found for “{query}”.
-				</Text>
+				<MessageView
+					symbol={symbols.search}
+					title='No results'
+					description={`No movies found for “${query}”.`}
+				/>
 			}
 			ListFooterComponent={
 				<View style={styles.footer}>
@@ -80,6 +82,7 @@ function SearchResults({ query }: { query: string }) {
 							tmdbId={item.id}
 							movieTitle={item.title}
 							isWatched={watchedIds.has(item.id)}
+							compact
 						/>
 					}
 				/>
@@ -89,7 +92,6 @@ function SearchResults({ query }: { query: string }) {
 }
 
 export default function SearchScreen() {
-	const colors = useThemeColors();
 	const [text, setText] = useState('');
 	const query = useDebouncedValue(text.trim(), DEBOUNCE_MS);
 
@@ -107,11 +109,14 @@ export default function SearchScreen() {
 			) : (
 				<ScrollView
 					contentInsetAdjustmentBehavior='automatic'
+					keyboardDismissMode='on-drag'
 					contentContainerStyle={styles.content}
 				>
-					<Text style={[styles.message, { color: colors.secondaryText }]}>
-						Type a movie title to search.
-					</Text>
+					<MessageView
+						symbol={symbols.search}
+						title='Find a movie'
+						description='Search by title to mark movies you have watched.'
+					/>
 					<Attribution />
 				</ScrollView>
 			)}
@@ -120,9 +125,8 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-	content: { padding: 6 },
+	content: { flexGrow: 1, padding: 6, paddingBottom: 16 },
 	stale: { opacity: 0.5 },
-	message: { padding: 6 },
 	footer: { alignItems: 'center', gap: 12, paddingVertical: 16 },
 	attribution: { fontSize: 12, textAlign: 'center', paddingHorizontal: 12 },
 });

@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text } from 'react-native';
 import { MovieCard } from '@/entities/movie/ui/movie-card';
 import { MovieGrid } from '@/entities/movie/ui/movie-grid';
 import { watchedListQueryOptions } from '@/entities/watched/api/watched-queries';
 import { toMoviePreview } from '@/entities/watched/model/types';
 import { WatchedInfo } from '@/entities/watched/ui/watched-info';
-import { AppButton } from '@/shared/ui/button';
-import { ErrorView, LoadingView } from '@/shared/ui/query-states';
-import { useThemeColors } from '@/shared/ui/theme';
+import { symbols } from '@/shared/ui/app-symbol';
+import { ErrorView, LoadingView, MessageView } from '@/shared/ui/query-states';
+import { spacing, useThemeColors } from '@/shared/ui/theme';
 
 export default function MoviesScreen() {
 	const colors = useThemeColors();
@@ -32,16 +32,23 @@ export default function MoviesScreen() {
 					onRefresh={() => void query.refetch()}
 				/>
 			}
-			ListEmptyComponent={
-				<View style={[styles.empty, { borderColor: colors.border }]}>
-					<Text style={[styles.emptyText, { color: colors.secondaryText }]}>
-						You haven&apos;t marked any movies as watched yet.
+			ListHeaderComponent={
+				movies.length > 0 ? (
+					<Text style={[styles.count, { color: colors.secondaryText }]}>
+						{movies.length === 1 ? '1 movie' : `${movies.length} movies`}
 					</Text>
-					<AppButton
-						label='Find a movie'
-						onPress={() => router.navigate('/search')}
-					/>
-				</View>
+				) : undefined
+			}
+			ListEmptyComponent={
+				<MessageView
+					symbol={symbols.film}
+					title='No movies yet'
+					description='Movies you mark as watched show up here.'
+					action={{
+						label: 'Find a movie',
+						onPress: () => router.navigate('/search'),
+					}}
+				/>
 			}
 			renderCard={item => (
 				<MovieCard
@@ -59,15 +66,10 @@ export default function MoviesScreen() {
 }
 
 const styles = StyleSheet.create({
-	empty: {
-		alignItems: 'center',
-		gap: 12,
-		margin: 6,
-		padding: 32,
-		borderRadius: 12,
-		borderCurve: 'continuous',
-		borderWidth: 1,
-		borderStyle: 'dashed',
+	count: {
+		fontSize: 13,
+		paddingHorizontal: 6,
+		paddingTop: spacing.xs,
+		paddingBottom: spacing.xs,
 	},
-	emptyText: { textAlign: 'center' },
 });

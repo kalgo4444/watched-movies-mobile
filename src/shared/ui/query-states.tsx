@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { AppSymbol, symbols } from './app-symbol';
+import type { SymbolName } from './app-symbol';
 import { AppButton } from './button';
-import { useThemeColors } from './theme';
+import { spacing, useThemeColors } from './theme';
 
 export function LoadingView() {
 	return (
@@ -12,21 +14,23 @@ export function LoadingView() {
 }
 
 type MessageViewProps = {
+	symbol: SymbolName;
 	title: string;
 	description: string;
-	actionLabel: string;
-	onAction: () => void;
+	action?: { label: string; onPress: () => void };
 };
 
-function MessageView({
+/** Centered icon, title and hint: errors, not-found and empty lists. */
+export function MessageView({
+	symbol,
 	title,
 	description,
-	actionLabel,
-	onAction,
+	action,
 }: MessageViewProps) {
 	const colors = useThemeColors();
 	return (
 		<View style={styles.center}>
+			<AppSymbol name={symbol} size={44} color={colors.secondaryText} />
 			<Text
 				accessibilityRole='header'
 				style={[styles.title, { color: colors.text }]}
@@ -36,7 +40,11 @@ function MessageView({
 			<Text style={[styles.description, { color: colors.secondaryText }]}>
 				{description}
 			</Text>
-			<AppButton label={actionLabel} onPress={onAction} />
+			{action ? (
+				<View style={styles.action}>
+					<AppButton label={action.label} onPress={action.onPress} />
+				</View>
+			) : null}
 		</View>
 	);
 }
@@ -44,10 +52,10 @@ function MessageView({
 export function ErrorView({ onRetry }: { onRetry: () => void }) {
 	return (
 		<MessageView
+			symbol={symbols.error}
 			title='Something went wrong'
 			description='Please try again.'
-			actionLabel='Try again'
-			onAction={onRetry}
+			action={{ label: 'Try again', onPress: onRetry }}
 		/>
 	);
 }
@@ -56,10 +64,13 @@ export function ErrorView({ onRetry }: { onRetry: () => void }) {
 export function NotFoundView() {
 	return (
 		<MessageView
+			symbol={symbols.film}
 			title='Page not found'
 			description="This page or movie doesn't exist."
-			actionLabel='Go to my movies'
-			onAction={() => router.replace('/movies')}
+			action={{
+				label: 'Go to my movies',
+				onPress: () => router.replace('/movies'),
+			}}
 		/>
 	);
 }
@@ -69,9 +80,10 @@ const styles = StyleSheet.create({
 		flex: 1,
 		alignItems: 'center',
 		justifyContent: 'center',
-		gap: 12,
-		padding: 24,
+		gap: spacing.sm,
+		padding: spacing.xl,
 	},
-	title: { fontSize: 20, fontWeight: '600' },
-	description: { textAlign: 'center' },
+	title: { fontSize: 20, fontWeight: '600', marginTop: spacing.xs },
+	description: { textAlign: 'center', fontSize: 15, lineHeight: 20 },
+	action: { marginTop: spacing.sm },
 });
