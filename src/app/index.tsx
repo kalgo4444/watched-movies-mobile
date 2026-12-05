@@ -1,17 +1,6 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { Redirect } from 'expo-router';
 
+// "/" has no screen of its own: open the Movies tab (or Log in, via the auth guard).
 export default function Index() {
-	return (
-		<View style={styles.container}>
-			<Text>Edit src/app/index.tsx to edit this screen.</Text>
-		</View>
-	);
+	return <Redirect href='/movies' />;
 }
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-});
