@@ -1,9 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
 	KeyboardAvoidingView,
-	Platform,
 	ScrollView,
 	StyleSheet,
 	Text,
@@ -11,6 +10,7 @@ import {
 	View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { TextInputInstance } from 'react-native';
 import { AppButton } from '@/shared/ui/button';
 import { useThemeColors } from '@/shared/ui/theme';
 import type { AuthResult, Credentials } from '../model/credentials';
@@ -38,6 +38,7 @@ export function AuthForm({
 	const colors = useThemeColors();
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
+	const passwordRef = useRef<TextInputInstance>(null);
 	const mutation = useMutation({
 		mutationFn: submit,
 		onSuccess: result => {
@@ -72,7 +73,7 @@ export function AuthForm({
 		<SafeAreaView style={styles.flex}>
 			<KeyboardAvoidingView
 				style={styles.flex}
-				behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+				behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined}
 			>
 				<ScrollView
 					keyboardShouldPersistTaps='handled'
@@ -90,6 +91,7 @@ export function AuthForm({
 						<Text style={[styles.label, { color: colors.text }]}>Email</Text>
 						<TextInput
 							style={inputStyle}
+							accessibilityLabel='Email'
 							value={email}
 							onChangeText={setEmail}
 							autoComplete='email'
@@ -97,12 +99,16 @@ export function AuthForm({
 							autoCapitalize='none'
 							autoCorrect={false}
 							returnKeyType='next'
+							submitBehavior='submit'
+							onSubmitEditing={() => passwordRef.current?.focus()}
 						/>
 					</View>
 					<View style={styles.field}>
 						<Text style={[styles.label, { color: colors.text }]}>Password</Text>
 						<TextInput
+							ref={passwordRef}
 							style={inputStyle}
+							accessibilityLabel='Password'
 							value={password}
 							onChangeText={setPassword}
 							autoComplete={passwordAutoComplete}
@@ -116,6 +122,7 @@ export function AuthForm({
 
 					{error ? (
 						<Text
+							selectable
 							accessibilityRole='alert'
 							style={{ color: colors.destructive }}
 						>
@@ -126,11 +133,13 @@ export function AuthForm({
 						<Text style={{ color: colors.secondaryText }}>{message}</Text>
 					) : null}
 
-					<AppButton
-						label={mutation.isPending ? 'Please wait…' : submitLabel}
-						onPress={handleSubmit}
-						disabled={mutation.isPending}
-					/>
+					<View style={styles.submitRow}>
+						<AppButton
+							label={mutation.isPending ? 'Please wait…' : submitLabel}
+							onPress={handleSubmit}
+							disabled={mutation.isPending}
+						/>
+					</View>
 					<View style={styles.alternate}>
 						<Text style={{ color: colors.secondaryText }}>
 							{alternate.text}
@@ -159,9 +168,11 @@ const styles = StyleSheet.create({
 	input: {
 		borderWidth: StyleSheet.hairlineWidth,
 		borderRadius: 10,
+		borderCurve: 'continuous',
 		paddingHorizontal: 12,
 		paddingVertical: 12,
 		fontSize: 16,
 	},
+	submitRow: { alignItems: 'center' },
 	alternate: { flexDirection: 'row', gap: 6, justifyContent: 'center' },
 });

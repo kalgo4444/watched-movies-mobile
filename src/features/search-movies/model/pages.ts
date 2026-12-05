@@ -3,7 +3,7 @@ import type {
 	SearchMoviesResponse,
 } from '@/entities/movie/model/types';
 
-export const MAX_PAGES = 10;
+const MAX_PAGES = 10;
 
 export function nextSearchPage(last: SearchMoviesResponse): number | undefined {
 	return last.page < Math.min(last.total_pages, MAX_PAGES)

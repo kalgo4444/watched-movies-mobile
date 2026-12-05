@@ -1,32 +1,33 @@
+import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { movieQueryOptions } from '@/entities/movie/api/movie-queries';
 import { parseMovieId } from '@/entities/movie/model/movie-id';
+import { useMoviePreview } from '@/features/movie-preview/model/use-movie-preview';
 import { useAddWatched } from '@/features/toggle-watched/model/use-watched-mutations';
 import { RatingPicker } from '@/features/toggle-watched/ui/rating-picker';
 import { WatchedDatePicker } from '@/features/toggle-watched/ui/watched-date-picker';
-import { isApiError } from '@/shared/api/api-fetch';
 import { toIsoDay } from '@/shared/lib/date';
+import { userMessage } from '@/shared/lib/user-error';
 import { AppButton } from '@/shared/ui/button';
+import { showMessage } from '@/shared/ui/dialogs';
 import { useThemeColors } from '@/shared/ui/theme';
 
-export default function MarkWatchedScreen() {
+function MarkWatchedForm({ tmdbId }: { tmdbId: number }) {
 	const colors = useThemeColors();
-	const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-	const tmdbId = parseMovieId(id);
+	// The title comes from the movie being saved, never from the URL:
+	// a deep link could otherwise show one title and save another movie.
+	// Usually the opening card is cached; load the details only when it isn't.
+	const preview = useMoviePreview(tmdbId);
+	const { data: details } = useQuery({
+		...movieQueryOptions(tmdbId),
+		enabled: preview === undefined,
+	});
+	const title = preview?.title ?? details?.title;
 	const [watchedAt, setWatchedAt] = useState(() => new Date());
 	const [rating, setRating] = useState<number | null>(null);
 	const addMutation = useAddWatched();
-
-	useEffect(() => {
-		if (tmdbId === null) {
-			router.back();
-		}
-	}, [tmdbId]);
-
-	if (tmdbId === null) {
-		return null;
-	}
 
 	function save(movieId: number) {
 		addMutation.mutate(
@@ -35,9 +36,7 @@ export default function MarkWatchedScreen() {
 				onSuccess: () => router.back(),
 				// API errors carry safe copy, e.g. "Already in your watched list".
 				onError: error =>
-					Alert.alert(
-						isApiError(error) ? error.message : 'Could not save. Try again.',
-					),
+					showMessage(userMessage(error, 'Could not save. Try again.')),
 			},
 		);
 	}
@@ -61,6 +60,22 @@ export default function MarkWatchedScreen() {
 			/>
 		</ScrollView>
 	);
+}
+
+export default function MarkWatchedScreen() {
+	const { id } = useLocalSearchParams<'/mark-watched/[id]'>();
+	const tmdbId = parseMovieId(id);
+
+	useEffect(() => {
+		if (tmdbId === null) {
+			router.back();
+		}
+	}, [tmdbId]);
+
+	if (tmdbId === null) {
+		return null;
+	}
+	return <MarkWatchedForm tmdbId={tmdbId} />;
 }
 
 const styles = StyleSheet.create({

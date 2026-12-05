@@ -1,8 +1,9 @@
+import type { AddWatchedInput } from '@/entities/watched/model/add-input';
 import { WATCHED_TABLE } from '@/entities/watched/model/types';
 import type { WatchedMovie } from '@/entities/watched/model/types';
 import { apiFetch } from '@/shared/api/api-fetch';
 import { supabase } from '@/shared/lib/supabase';
-import type { AddWatchedInput } from '../model/input';
+import { UserError } from '@/shared/lib/user-error';
 
 /** Through the API: the server takes the movie snapshot from TMDB, not from the client. */
 export async function addWatched(
@@ -22,6 +23,6 @@ export async function deleteWatched(tmdbId: number): Promise<void> {
 		.delete()
 		.eq('tmdb_id', tmdbId);
 	if (error) {
-		throw new Error('Could not remove. Try again.');
+		throw new UserError('Could not remove. Try again.');
 	}
 }

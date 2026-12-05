@@ -58,7 +58,12 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 		borderRadius: 10,
+		borderCurve: 'continuous',
 		borderWidth: 1,
 	},
-	optionText: { fontSize: 16, fontWeight: '500' },
+	optionText: {
+		fontSize: 16,
+		fontWeight: '500',
+		fontVariant: ['tabular-nums'],
+	},
 });

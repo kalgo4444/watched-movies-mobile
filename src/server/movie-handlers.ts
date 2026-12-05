@@ -1,7 +1,5 @@
-import {
-	MAX_QUERY_LENGTH,
-	parseMovieId,
-} from '@/entities/movie/model/movie-id';
+import { parseMovieId } from '@/entities/movie/model/movie-id';
+import { MAX_QUERY_LENGTH } from '@/entities/movie/model/search';
 import { jsonError, requireUser } from './auth';
 import { fetchMovie, fetchSearchMovies } from './tmdb';
 

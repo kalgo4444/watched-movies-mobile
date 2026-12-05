@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { userMessage } from '@/shared/lib/user-error';
+import { showMessage } from '@/shared/ui/dialogs';
 import { useThemeColors } from '@/shared/ui/theme';
 import { logout } from '../api/auth';
 
@@ -9,7 +11,7 @@ export function LogoutButton() {
 	const queryClient = useQueryClient();
 	const mutation = useMutation({
 		mutationFn: () => logout(queryClient),
-		onError: () => Alert.alert('Could not log out. Try again.'),
+		onError: error => showMessage(userMessage(error)),
 	});
 
 	return (

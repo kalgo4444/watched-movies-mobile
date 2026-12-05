@@ -7,7 +7,16 @@ export type MovieShort = {
 	vote_average: number;
 };
 
-export type Genre = { id: number; name: string };
+/** What a card or the details header shows; search results and watched rows both fit. */
+export type MoviePreview = {
+	id: number;
+	title: string;
+	poster_path: string | null;
+	release_date: string | null;
+	vote_average: number | null;
+};
+
+type Genre = { id: number; name: string };
 
 export type MovieDetails = MovieShort & {
 	backdrop_path: string | null;

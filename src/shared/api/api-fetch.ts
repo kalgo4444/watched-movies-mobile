@@ -1,9 +1,10 @@
 import { supabase } from '@/shared/lib/supabase';
+import { UserError } from '@/shared/lib/user-error';
 
 const FALLBACK_MESSAGE = 'Something went wrong. Try again.';
 
 /** `message` is the API's `error` text, safe to show to the user. */
-export class ApiError extends Error {
+export class ApiError extends UserError {
 	constructor(
 		readonly status: number,
 		message: string,

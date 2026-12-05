@@ -42,6 +42,7 @@ function RootNavigator() {
 					options={{
 						presentation: 'formSheet',
 						sheetAllowedDetents: [0.6],
+						sheetGrabberVisible: true,
 						title: 'Mark as watched',
 					}}
 				/>

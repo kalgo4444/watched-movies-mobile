@@ -1,39 +1,36 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { watchedKeys } from '@/entities/watched/api/watched-queries';
-import type { WatchedMovie } from '@/entities/watched/model/types';
+import {
+	readWatchedList,
+	updateWatchedList,
+	watchedKeys,
+} from '@/entities/watched/api/watched-queries';
 import { addWatched, deleteWatched } from '../api/watched-actions';
 import { insertWatched, removeWatched } from './watched-list';
 
-type ListUpdate = (list: Array<WatchedMovie>) => Array<WatchedMovie>;
-
-/**
- * Applies a saved change to the cached watched list directly,
- * saving the round trip a refetch would cost. No cached list: nothing to update.
- */
-function useUpdateWatchedList() {
-	const queryClient = useQueryClient();
-	return (update: ListUpdate) =>
-		queryClient.setQueryData<Array<WatchedMovie>>(watchedKeys.all, list =>
-			list ? update(list) : list,
-		);
-}
-
+/** Writes the saved row into the cached list, saving the round trip a refetch would cost. */
 export function useAddWatched() {
-	const updateList = useUpdateWatchedList();
+	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: addWatched,
 		onSuccess: movie => {
-			updateList(list => insertWatched(list, movie));
+			updateWatchedList(queryClient, list => insertWatched(list, movie));
 		},
 	});
 }
 
+/** Optimistic: the movie leaves the list at once and comes back if the delete fails. */
 export function useRemoveWatched() {
-	const updateList = useUpdateWatchedList();
+	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: deleteWatched,
-		onSuccess: (_result, tmdbId) => {
-			updateList(list => removeWatched(list, tmdbId));
+		onMutate: async tmdbId => {
+			await queryClient.cancelQueries({ queryKey: watchedKeys.all });
+			const previous = readWatchedList(queryClient);
+			updateWatchedList(queryClient, list => removeWatched(list, tmdbId));
+			return { previous };
+		},
+		onError: (_error, _tmdbId, context) => {
+			queryClient.setQueryData(watchedKeys.all, context?.previous);
 		},
 	});
 }

@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createSignUpClient, supabase } from '@/shared/lib/supabase';
+import { UserError } from '@/shared/lib/user-error';
 import { MIN_PASSWORD_LENGTH, readCredentials } from '../model/credentials';
 import type { AuthResult, Credentials } from '../model/credentials';
 
@@ -63,7 +64,7 @@ export async function register(input: Credentials): Promise<AuthResult> {
 export async function logout(queryClient: QueryClient): Promise<void> {
 	const { error } = await supabase.auth.signOut();
 	if (error) {
-		throw new Error('Could not log out. Try again.');
+		throw new UserError('Could not log out. Try again.');
 	}
 	// Drop the previous user's cached data.
 	queryClient.clear();

@@ -1,5 +1,6 @@
 import type {
 	MovieDetails,
+	MovieShort,
 	SearchMoviesResponse,
 } from '@/entities/movie/model/types';
 import { getTmdbApiKey, getTmdbBaseUrl } from './env';
@@ -15,10 +16,7 @@ export class TmdbError extends Error {
 	}
 }
 
-export async function tmdbGet<T>(
-	path: string,
-	params: QueryParams = {},
-): Promise<T> {
+async function tmdbGet<T>(path: string, params: QueryParams = {}): Promise<T> {
 	const url = new URL(`${getTmdbBaseUrl()}${path}`);
 	for (const [key, value] of Object.entries(params)) {
 		url.searchParams.set(key, String(value));
@@ -37,15 +35,27 @@ export async function tmdbGet<T>(
 	return (await response.json()) as T;
 }
 
-export function fetchSearchMovies(
+/** Keeps only the fields the app shows: TMDB sends far more per result. */
+function toMovieShort(movie: MovieShort): MovieShort {
+	return {
+		id: movie.id,
+		title: movie.title,
+		poster_path: movie.poster_path,
+		release_date: movie.release_date,
+		vote_average: movie.vote_average,
+	};
+}
+
+export async function fetchSearchMovies(
 	query: string,
 	page: number,
 ): Promise<SearchMoviesResponse> {
-	return tmdbGet<SearchMoviesResponse>('/search/movie', {
+	const response = await tmdbGet<SearchMoviesResponse>('/search/movie', {
 		query,
 		page,
 		include_adult: false,
 	});
+	return { ...response, results: response.results.map(toMovieShort) };
 }
 
 /** Returns null when TMDB has no movie with this id. */

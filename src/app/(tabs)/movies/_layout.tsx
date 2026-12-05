@@ -8,7 +8,7 @@ export default function MoviesLayout() {
 				name='index'
 				options={{
 					title: 'My movies',
-					headerLargeTitle: true,
+					headerLargeTitleEnabled: true,
 					headerRight: () => <LogoutButton />,
 				}}
 			/>

@@ -40,6 +40,8 @@ Tests cover only the parts where a bug would be silent or hard to reproduce by h
 - adding a movie saves the TMDB snapshot, not client-sent data, and a duplicate returns `409 Already in your watched list`;
 - TMDB failures return `502`;
 - every API call uses the current access token, and a `401` logs the user out;
+- the session survives being split across SecureStore entries, and signing out removes every piece;
+- a session left in AsyncStorage by older versions moves to SecureStore and the old copy is deleted;
 - logging out clears cached data.
 
 Everything else (screens, formatting, pagination) is checked by running the app.

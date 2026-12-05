@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { MovieCard } from '@/entities/movie/ui/movie-card';
+import { MovieGrid } from '@/entities/movie/ui/movie-grid';
 import { watchedListQueryOptions } from '@/entities/watched/api/watched-queries';
+import { toMoviePreview } from '@/entities/watched/model/types';
 import { WatchedInfo } from '@/entities/watched/ui/watched-info';
 import { AppButton } from '@/shared/ui/button';
 import { ErrorView, LoadingView } from '@/shared/ui/query-states';
@@ -21,23 +23,14 @@ export default function MoviesScreen() {
 
 	const movies = query.data;
 	return (
-		<FlatList
-			contentInsetAdjustmentBehavior='automatic'
-			contentContainerStyle={styles.content}
+		<MovieGrid
 			data={movies}
-			numColumns={2}
 			keyExtractor={movie => movie.id}
 			refreshControl={
 				<RefreshControl
 					refreshing={query.isRefetching}
 					onRefresh={() => void query.refetch()}
 				/>
-			}
-			ListHeaderComponent={
-				<Text style={[styles.heading, { color: colors.text }]}>
-					My movies{' '}
-					<Text style={{ color: colors.secondaryText }}>({movies.length})</Text>
-				</Text>
 			}
 			ListEmptyComponent={
 				<View style={[styles.empty, { borderColor: colors.border }]}>
@@ -50,37 +43,29 @@ export default function MoviesScreen() {
 					/>
 				</View>
 			}
-			renderItem={({ item }) => (
-				<View style={styles.cell}>
-					<MovieCard
-						tmdbId={item.tmdb_id}
-						title={item.title}
-						posterPath={item.poster_path}
-						releaseDate={item.release_date}
-						voteAverage={item.vote_average}
-						details={
-							<WatchedInfo
-								myRating={item.my_rating}
-								watchedAt={item.watched_at}
-							/>
-						}
-					/>
-				</View>
+			renderCard={item => (
+				<MovieCard
+					movie={toMoviePreview(item)}
+					details={
+						<WatchedInfo
+							myRating={item.my_rating}
+							watchedAt={item.watched_at}
+						/>
+					}
+				/>
 			)}
 		/>
 	);
 }
 
 const styles = StyleSheet.create({
-	content: { padding: 6 },
-	heading: { fontSize: 20, fontWeight: '600', padding: 6, paddingBottom: 12 },
-	cell: { width: '50%', padding: 6 },
 	empty: {
 		alignItems: 'center',
 		gap: 12,
 		margin: 6,
 		padding: 32,
 		borderRadius: 12,
+		borderCurve: 'continuous',
 		borderWidth: 1,
 		borderStyle: 'dashed',
 	},

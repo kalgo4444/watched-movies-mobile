@@ -1,7 +1,5 @@
 const MAX_TMDB_ID = 2_147_483_647; // Postgres int
 
-export const MAX_QUERY_LENGTH = 100;
-
 export function isValidTmdbId(id: unknown): id is number {
 	return (
 		typeof id === 'number' &&

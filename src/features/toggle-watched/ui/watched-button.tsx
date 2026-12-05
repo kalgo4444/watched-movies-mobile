@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { userMessage } from '@/shared/lib/user-error';
 import { AppButton } from '@/shared/ui/button';
+import { confirmDestructive, showMessage } from '@/shared/ui/dialogs';
 import { useThemeColors } from '@/shared/ui/theme';
 import { useRemoveWatched } from '../model/use-watched-mutations';
 
@@ -21,11 +23,11 @@ export function WatchedButton({
 	if (!isWatched) {
 		return (
 			<AppButton
-				label='Mark as watched'
+				label='Mark watched'
 				onPress={() =>
 					router.push({
 						pathname: '/mark-watched/[id]',
-						params: { id: String(tmdbId), title: movieTitle },
+						params: { id: String(tmdbId) },
 					})
 				}
 			/>
@@ -34,19 +36,17 @@ export function WatchedButton({
 
 	function remove() {
 		removeMutation.mutate(tmdbId, {
-			onError: () => Alert.alert('Could not remove. Try again.'),
+			onError: error => showMessage(userMessage(error)),
 		});
 	}
 
 	function confirmRemove() {
-		Alert.alert(
-			'Remove from watched?',
-			`Your watched date and rating for “${movieTitle}” will be deleted.`,
-			[
-				{ text: 'Cancel', style: 'cancel' },
-				{ text: 'Remove', style: 'destructive', onPress: remove },
-			],
-		);
+		confirmDestructive({
+			title: 'Remove from watched?',
+			message: `Your watched date and rating for “${movieTitle}” will be deleted.`,
+			confirmLabel: 'Remove',
+			onConfirm: remove,
+		});
 	}
 
 	return (

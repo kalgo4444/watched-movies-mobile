@@ -1,8 +1,8 @@
 import type { MovieDetails } from '@/entities/movie/model/types';
 import { WATCHED_TABLE } from '@/entities/watched/model/types';
 import type { WatchedMovie } from '@/entities/watched/model/types';
-import { parseAddWatchedInput } from '@/features/toggle-watched/model/input';
-import type { AddWatchedInput } from '@/features/toggle-watched/model/input';
+import { parseAddWatchedInput } from '@/entities/watched/model/add-input';
+import type { AddWatchedInput } from '@/entities/watched/model/add-input';
 import { jsonError, requireUser } from './auth';
 import { fetchMovie } from './tmdb';
 

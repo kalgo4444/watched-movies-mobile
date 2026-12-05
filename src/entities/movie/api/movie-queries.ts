@@ -1,12 +1,37 @@
 import { queryOptions } from '@tanstack/react-query';
+import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import { apiFetch, isApiError } from '@/shared/api/api-fetch';
-import type { MovieDetails } from '../model/types';
+import type {
+	MovieDetails,
+	MovieShort,
+	SearchMoviesResponse,
+} from '../model/types';
 
 export const movieKeys = {
 	all: ['movies'] as const,
 	detail: (id: number) => [...movieKeys.all, 'detail', id] as const,
-	search: (query: string) => [...movieKeys.all, 'search', query] as const,
+	searches: () => [...movieKeys.all, 'search'] as const,
+	search: (query: string) => [...movieKeys.searches(), query] as const,
 };
+
+/** A movie already loaded by any cached search, so its screen can open without waiting. */
+export function findSearchedMovie(
+	queryClient: QueryClient,
+	id: number,
+): MovieShort | undefined {
+	const searches = queryClient.getQueriesData<
+		InfiniteData<SearchMoviesResponse>
+	>({ queryKey: movieKeys.searches() });
+	for (const [, data] of searches) {
+		const movie = data?.pages
+			.flatMap(page => page.results)
+			.find(result => result.id === id);
+		if (movie) {
+			return movie;
+		}
+	}
+	return undefined;
+}
 
 /** Resolves null when TMDB has no movie with this id. */
 async function fetchMovieDetails(id: number): Promise<MovieDetails | null> {

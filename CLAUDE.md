@@ -15,8 +15,6 @@ npm run ios | android | web          # start the dev server for one platform
 
 The project uses npm (`package-lock.json`). `npm test` runs Jest (`jest-expo` preset); tests import from `@jest/globals`.
 
-`npm run reset-project` is broken: `scripts/reset-project.js` does not exist, although `README.md` still mentions it.
-
 ## Linting and formatting
 
 - `oxlint.config.mts` extends `@cloudflare/oxlint-config`, with type-aware rules on (backed by `tsrs`). Every enabled rule is an error, including `no-console`, `any`, non-null assertions, unsafe type assertions and floating promises.
@@ -29,7 +27,7 @@ A native port of the Watched Movies web app (https://github.com/kalgo4444/watche
 
 - `src/app/` holds routes only: no tests or helpers there. The root `Stack` gates `(tabs)`, `movie/[id]` and `mark-watched/[id]` behind `Stack.Protected` on the Supabase session; `(auth)` holds Log in and Register.
 - API routes (`src/app/api/**+api.ts`) only delegate to `src/server/`. They check the caller's Supabase access token (`Authorization: Bearer`) and keep the TMDB key on the server: TMDB search, movie details, and `POST /api/watched`, which takes the movie snapshot from TMDB, never from the client.
-- The app talks to Supabase directly for auth (session in AsyncStorage) and to read and delete its own `watched_movies` rows; RLS scopes them to the user.
+- The app talks to Supabase directly for auth (session in SecureStore on native, AsyncStorage on web) and to read and delete its own `watched_movies` rows; RLS scopes them to the user.
 - Client calls to the API go through `apiFetch` (`src/shared/api/api-fetch.ts`), which reads the token on every call. A `401` from any query or mutation signs the user out (`createQueryClient`), and the cache is cleared whenever the session ends.
 - Data fetching uses TanStack Query. The watched list is one cache entry (`watchedKeys.all`) that mutations update in place.
 - Tests cover only the cases listed in README "Tests"; check everything else by running the app.

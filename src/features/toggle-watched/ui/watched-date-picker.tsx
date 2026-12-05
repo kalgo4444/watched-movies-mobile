@@ -1,6 +1,5 @@
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
-import { Platform } from 'react-native';
 import { formatDay, toIsoDay } from '@/shared/lib/date';
 import { AppButton } from '@/shared/ui/button';
 
@@ -17,7 +16,7 @@ export function WatchedDatePicker({ value, onChange }: WatchedDatePickerProps) {
 	const [open, setOpen] = useState(false);
 	const [today] = useState(() => new Date());
 
-	if (Platform.OS === 'ios') {
+	if (process.env.EXPO_OS === 'ios') {
 		return (
 			<DateTimePicker
 				value={value}

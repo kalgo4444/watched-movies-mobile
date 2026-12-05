@@ -1,3 +1,5 @@
+import type { MoviePreview } from '@/entities/movie/model/types';
+
 export const WATCHED_TABLE = 'watched_movies';
 
 export type WatchedMovie = {
@@ -12,3 +14,13 @@ export type WatchedMovie = {
 	watched_at: string;
 	created_at: string;
 };
+
+export function toMoviePreview(item: WatchedMovie): MoviePreview {
+	return {
+		id: item.tmdb_id,
+		title: item.title,
+		poster_path: item.poster_path,
+		release_date: item.release_date,
+		vote_average: item.vote_average,
+	};
+}
