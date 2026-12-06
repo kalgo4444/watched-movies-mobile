@@ -1,6 +1,6 @@
 # Watched Movies Mobile
 
-A mobile app for keeping a list of the movies you've watched. It is the iOS and Android version of [Watched Movies](https://github.com/kalgo4444/watched-movies) and shares its account and list, so a movie you add on your phone also shows up on the web.
+A mobile app for keeping a list of the movies you've watched! It is the iOS and Android version of [Watched Movies](https://github.com/kalgo4444/watched-movies) and shares its account and list, so a movie you add on your phone also shows up on the web.
 
 ## What it does
 
